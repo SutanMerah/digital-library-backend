@@ -19,6 +19,18 @@ return Application::configure(basePath: dirname(__DIR__))
             'firebase.auth' => VerifyFirebaseToken::class,
             'user.active' => EnsureUserIsActive::class,
         ]);
+
+        app()->booted(static function () use ($middleware): void {
+            $trustedProxies = config('app.trusted_proxies');
+
+            if (is_string($trustedProxies)) {
+                $trustedProxies = trim($trustedProxies);
+            }
+
+            if (filled($trustedProxies)) {
+                $middleware->trustProxies(at: $trustedProxies);
+            }
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
